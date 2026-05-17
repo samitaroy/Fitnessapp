@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitForge — Forge Your Best Self</title>
+  <style>
+    /* ============================================================
+       CSS VARIABLES & RESET
+    ============================================================ */
+    :root {
+      --bg-primary:    #0a0a0f;
+      --bg-secondary:  #111118;
+      --bg-card:       rgba(255,255,255,0.04);
+      --bg-glass:      rgba(255,255,255,0.06);
+      --border:        rgba(255,255,255,0.08);
+      --accent:        #e8ff47;
+      --accent-2:      #47ffb2;
+      --accent-3:      #ff6b47;
+      --text-primary:  #f0f0f0;
+      --text-secondary:#8a8a9a;
+      --text-muted:    #555566;
+      --gradient-hero: linear-gradient(135deg, #0a0a0f 0%, #0d1a0a 50%, #0a0a0f 100%);
+      --gradient-accent: linear-gradient(135deg, #e8ff47 0%, #47ffb2 100%);
+      --gradient-hot:  linear-gradient(135deg, #ff6b47 0%, #e8ff47 100%);
+      --shadow-glow:   0 0 40px rgba(232,255,71,0.15);
+      --shadow-card:   0 8px 32px rgba(0,0,0,0.4);
+      --radius-sm:     8px;
+      --radius-md:     16px;
+      --radius-lg:     24px;
+      --radius-xl:     40px;
+      --nav-h:         72px;
+      --transition:    0.3s cubic-bezier(0.4,0,0.2,1);
+      --font-display:  'Georgia', 'Times New Roman', serif;
+      --font-body:     'Trebuchet MS', 'Segoe UI', sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg-primary:    #f4f5f0;
+      --bg-secondary:  #eaebed;
+      --bg-card:       rgba(0,0,0,0.03);
+      --bg-glass:      rgba(0,0,0,0.05);
+      --border:        rgba(0,0,0,0.08);
+      --text-primary:  #111118;
+      --text-secondary:#44445a;
+      --text-muted:    #999aaa;
+      --shadow-card:   0 8px 32px rgba(0,0,0,0.08);
+      --shadow-glow:   0 0 40px rgba(100,160,0,0.15);
+      --gradient-hero: linear-gradient(135deg,#f4f5f0 0%,#e8f0d0 50%,#f4f5f0 100%);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    img { max-width: 100%; display: block; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    input, textarea, select { font-family: inherit; }
+
+    /* ============================================================
+       LOADING SCREEN
+    ============================================================ */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #0a0a0f;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 20px;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; }
+    .loader-logo {
+      font-family: var(--font-display);
+      font-size: 2.5rem; font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -1px;
+    }
+    .loader-bar {
+      width: 200px; height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px; overflow: hidden;
+    }
+    .loader-bar-fill {
+      height: 100%; width: 0%;
+      background: var(--gradient-accent);
+      border-radius: 99px;
+      animation: loadFill 1.8s ease forwards;
+    }
+    @keyframes loadFill { to { width: 100%; } }
+
+    /* ============================================================
+       UTILITY CLASSES
+    ============================================================ */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .section { padding: 100px 0; }
+    .section-label {
+      font-size: 0.72rem; letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: block;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700; line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      color: var(--text-secondary);
+      max-width: 560px;
+      font-size: 1.05rem;
+    }
+    .section-header { margin-bottom: 60px; }
+    .section-header.center { text-align: center; }
+    .section-header.center .section-sub { margin: 0 auto; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px;
+      border-radius: var(--radius-xl);
+      font-size: 0.9rem; font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: all var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .btn::after {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(255,255,255,0.1);
+      opacity: 0; transition: opacity var(--transition);
+    }
+    .btn:hover::after { opacity: 1; }
+    .btn-primary {
+      background: var(--gradient-accent);
+      color: #111;
+      box-shadow: 0 4px 20px rgba(232,255,71,0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(232,255,71,0.45);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-primary);
+    }
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .btn-hot {
+      background: var(--gradient-hot);
+      color: #111;
+      box-shadow: 0 4px 20px rgba(255,107,71,0.3);
+    }
+    .btn-hot:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255,107,71,0.45);
+    }
+
+    /* ============================================================
+       REVEAL ON SCROLL
+    ============================================================ */
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left {
+      opacity: 0; transform: translateX(-40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right {
+      opacity: 0; transform: translateX(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ============================================================
+       NAVBAR
+    ============================================================ */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: var(--nav-h); z-index: 1000;
+      transition: all var(--transition);
+    }
+    #navbar.scrolled {
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+    }
+    [data-theme="light"] #navbar.scrolled {
+      background: rgba(244,245,240,0.85);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 100%;
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.4rem; font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links {
+      display: flex; align-items: center; gap: 36px;
+    }
+    .nav-links a {
+      font-size: 0.875rem; font-weight: 500;
+      color: var(--text-secondary);
+      transition: color var(--transition);
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: var(--accent);
+      transition: width var(--transition);
+      border-radius: 99px;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+
+    /* Theme toggle */
+    .theme-toggle {
+      width: 44px; height: 24px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      display: flex; align-items: center;
+      padding: 2px; cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+    }
+    .theme-toggle-thumb {
+      width: 18px; height: 18px;
+      background: var(--accent);
+      border-radius: 50%;
+      transition: transform var(--transition);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+    }
+    [data-theme="light"] .theme-toggle-thumb { transform: translateX(20px); }
+
+    /* Hamburger */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      width: 30px; cursor: pointer; padding: 4px;
+    }
+    .hamburger span {
+      display: block; height: 2px; width: 100%;
+      background: var(--text-primary);
+      border-radius: 99px;
+      transition: all var(--transition);
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile menu */
+    #mobile-menu {
+      display: none; position: fixed;
+      top: var(--nav-h); left: 0; right: 0; bottom: 0;
+      background: var(--bg-primary);
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 32px; z-index: 999;
+    }
+    #mobile-menu.open { display: flex; }
+    #mobile-menu a {
+      font-size: 1.5rem; font-weight: 600;
+      color: var(--text-secondary);
+      transition: color var(--transition);
+    }
+    #mobile-menu a:hover { color: var(--accent); }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .nav-actions .btn { display: none; }
+    }
+
+    /* ============================================================
+       HERO SECTION
+    ============================================================ */
+    #hero {
+      min-height: 100vh;
+      background: var(--gradient-hero);
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+      padding-top: var(--nav-h);
+    }
+
+    /* Background blobs */
+    .hero-blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(80px); opacity: 0.15;
+      animation: floatBlob 8s ease-in-out infinite alternate;
+    }
+    .blob-1 {
+      width: 600px; height: 600px;
+      background: var(--accent);
+      top: -200px; right: -100px;
+    }
+    .blob-2 {
+      width: 400px; height: 400px;
+      background: var(--accent-2);
+      bottom: -100px; left: -100px;
+      animation-delay: -3s;
+    }
+    .blob-3 {
+      width: 300px; height: 300px;
+      background: var(--accent-3);
+      top: 40%; left: 40%;
+      animation-delay: -5s;
+    }
+    @keyframes floatBlob {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, 40px) scale(1.1); }
+    }
+
+    /* Grid lines decoration */
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 2; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 6px 16px;
+      font-size: 0.8rem; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 28px;
+      backdrop-filter: blur(10px);
+    }
+    .hero-eyebrow-dot {
+      width: 7px; height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(1.5); }
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 700; line-height: 1.0;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+    }
+    .hero-title .accent { color: var(--accent); }
+    .hero-tagline {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin-bottom: 44px;
+      line-height: 1.7;
+    }
+    .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 72px; }
+    .hero-stats {
+      display: flex; gap: 40px; flex-wrap: wrap;
+    }
+    .hero-stat-item {}
+    .hero-stat-num {
+      font-family: var(--font-display);
+      font-size: 2rem; font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+    .hero-stat-num span { color: var(--accent); }
+    .hero-stat-label {
+      font-size: 0.8rem; color: var(--text-muted);
+      letter-spacing: 1px; text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* Floating card decorations */
+    .hero-card {
+      position: absolute; right: 5%;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-card);
+      z-index: 2;
+      animation: floatCard 5s ease-in-out infinite alternate;
+    }
+    .hero-card-1 { top: 22%; animation-delay: 0s; }
+    .hero-card-2 { top: 55%; animation-delay: -2s; }
+    @keyframes floatCard {
+      from { transform: translateY(0px); }
+      to   { transform: translateY(-15px); }
+    }
+    .hero-card-label { font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .hero-card-value { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .hero-card-sub { font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; }
+
+    @media (max-width: 900px) {
+      .hero-card { display: none; }
+    }
+
+    /* ============================================================
+       FEATURES SECTION
+    ============================================================ */
+    #features { background: var(--bg-secondary); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      transition: all var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: var(--gradient-accent);
+      transform: scaleX(0);
+      transition: transform var(--transition);
+      transform-origin: left;
+    }
+    .feature-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-card); border-color: rgba(232,255,71,0.2); }
+    .feature-card:hover::before { transform: scaleX(1); }
+    .feature-icon {
+      width: 56px; height: 56px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 24px;
+    }
+    .feature-title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; margin-bottom: 12px; }
+    .feature-text { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7; }
+
+    /* ============================================================
+       BMI CALCULATOR
+    ============================================================ */
+    #bmi { background: var(--bg-primary); }
+    .bmi-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px; align-items: center;
+    }
+    .bmi-visual {
+      position: relative; display: flex; align-items: center; justify-content: center;
+    }
+    .bmi-gauge {
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: conic-gradient(
+        #47ffb2 0% 17%,
+        #e8ff47 17% 35%,
+        #ffb347 35% 55%,
+        #ff6b47 55% 75%,
+        #ff3030 75% 100%
+      );
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      box-shadow: 0 0 60px rgba(232,255,71,0.1);
+    }
+    .bmi-gauge-inner {
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: var(--bg-primary);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 4px;
+    }
+    .bmi-display-number {
+      font-family: var(--font-display);
+      font-size: 3rem; font-weight: 700;
+      color: var(--text-primary); line-height: 1;
+    }
+    .bmi-display-label {
+      font-size: 0.75rem; letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .bmi-category-badge {
+      position: absolute; bottom: -16px;
+      background: var(--gradient-accent);
+      color: #111; font-weight: 700;
+      font-size: 0.8rem; letter-spacing: 1px;
+      padding: 6px 20px; border-radius: var(--radius-xl);
+      opacity: 0; transition: all var(--transition);
+    }
+    .bmi-category-badge.show { opacity: 1; bottom: -24px; }
+    .bmi-form {}
+    .bmi-form-group { margin-bottom: 24px; }
+    .bmi-label {
+      display: block; font-size: 0.8rem;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: 8px;
+    }
+    .bmi-unit-row { display: flex; gap: 8px; margin-bottom: 24px; }
+    .unit-btn {
+      flex: 1; padding: 10px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 0.85rem; font-weight: 600;
+      transition: all var(--transition); cursor: pointer;
+    }
+    .unit-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111;
+    }
+    .bmi-input {
+      width: 100%; padding: 14px 18px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 1rem;
+      transition: all var(--transition);
+      outline: none;
+    }
+    .bmi-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(232,255,71,0.1);
+    }
+    .bmi-scale {
+      margin-top: 28px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .bmi-scale-row {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.82rem;
+    }
+    .bmi-scale-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    }
+    .bmi-scale-text { color: var(--text-secondary); }
+    .bmi-scale-range { color: var(--text-muted); font-size: 0.75rem; margin-left: auto; }
+
+    @media (max-width: 768px) {
+      .bmi-wrapper { grid-template-columns: 1fr; gap: 40px; }
+      .bmi-visual { order: -1; }
+    }
+
+    /* ============================================================
+       WORKOUT PLANS
+    ============================================================ */
+    #workouts { background: var(--bg-secondary); }
+    .workouts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .workout-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+    .workout-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+    .workout-card-header {
+      padding: 36px 32px 28px;
+      position: relative; overflow: hidden;
+    }
+    .workout-card.beginner .workout-card-header { background: linear-gradient(135deg, rgba(71,255,178,0.15) 0%, transparent 100%); }
+    .workout-card.intermediate .workout-card-header { background: linear-gradient(135deg, rgba(232,255,71,0.15) 0%, transparent 100%); }
+    .workout-card.advanced .workout-card-header { background: linear-gradient(135deg, rgba(255,107,71,0.15) 0%, transparent 100%); }
+    .workout-badge {
+      display: inline-block; padding: 4px 14px;
+      border-radius: var(--radius-xl); font-size: 0.72rem;
+      font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .workout-card.beginner .workout-badge { background: rgba(71,255,178,0.15); color: var(--accent-2); border: 1px solid rgba(71,255,178,0.3); }
+    .workout-card.intermediate .workout-badge { background: rgba(232,255,71,0.15); color: var(--accent); border: 1px solid rgba(232,255,71,0.3); }
+    .workout-card.advanced .workout-badge { background: rgba(255,107,71,0.15); color: var(--accent-3); border: 1px solid rgba(255,107,71,0.3); }
+    .workout-card-title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+    .workout-card-meta { font-size: 0.82rem; color: var(--text-secondary); }
+    .workout-card-body { padding: 0 32px 32px; }
+    .workout-list { margin-bottom: 24px; }
+    .workout-list-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem; color: var(--text-secondary);
+    }
+    .workout-list-item:last-child { border-bottom: none; }
+    .workout-list-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .workout-card.beginner .workout-list-dot { background: var(--accent-2); }
+    .workout-card.intermediate .workout-list-dot { background: var(--accent); }
+    .workout-card.advanced .workout-list-dot { background: var(--accent-3); }
+    .workout-expand-btn {
+      width: 100%; padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      background: var(--bg-glass);
+      cursor: pointer; transition: all var(--transition);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .workout-expand-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .workout-details { display: none; margin-top: 16px; }
+    .workout-details.open { display: block; }
+    .workout-details-item {
+      padding: 10px 14px;
+      background: var(--bg-glass);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem; color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       DAILY PROGRESS TRACKER
+    ============================================================ */
+    #progress { background: var(--bg-primary); }
+    .progress-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+    }
+    .progress-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      transition: all var(--transition);
+    }
+    .progress-card:hover { border-color: rgba(232,255,71,0.2); }
+    .progress-card-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 24px;
+    }
+    .progress-icon { font-size: 1.5rem; }
+    .progress-controls { display: flex; gap: 8px; }
+    .progress-btn {
+      width: 28px; height: 28px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; cursor: pointer;
+      color: var(--text-primary); transition: all var(--transition);
+    }
+    .progress-btn:hover { background: var(--accent); color: #111; border-color: var(--accent); }
+    .progress-card-label { font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .progress-card-value { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+    .progress-card-value span { color: var(--accent); }
+    .progress-card-unit { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 20px; }
+    .progress-bar-track {
+      height: 6px; background: var(--bg-glass);
+      border-radius: 99px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%;
+      border-radius: 99px;
+      transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+    .progress-bar-fill.water { background: linear-gradient(90deg, #47b2ff, #47ffb2); }
+    .progress-bar-fill.calories { background: linear-gradient(90deg, #ff6b47, #e8ff47); }
+    .progress-bar-fill.duration { background: linear-gradient(90deg, #e8ff47, #47ffb2); }
+    .progress-bar-fill.steps { background: linear-gradient(90deg, #b247ff, #ff47b2); }
+    .progress-pct { font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; text-align: right; }
+
+    /* ============================================================
+       TESTIMONIALS
+    ============================================================ */
+    #testimonials { background: var(--bg-secondary); overflow: hidden; }
+    .testimonials-slider { position: relative; }
+    .testimonials-track {
+      display: flex;
+      transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+    .testimonial-slide {
+      min-width: 100%;
+      display: flex; justify-content: center;
+    }
+    .testimonial-card {
+      max-width: 700px; width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 48px 52px;
+      text-align: center;
+    }
+    .testimonial-stars { color: var(--accent); font-size: 1.2rem; margin-bottom: 24px; letter-spacing: 4px; }
+    .testimonial-quote {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      line-height: 1.6; color: var(--text-primary);
+      margin-bottom: 32px;
+    }
+    .testimonial-quote::before { content: '\201C'; color: var(--accent); }
+    .testimonial-quote::after  { content: '\201D'; color: var(--accent); }
+    .testimonial-avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--gradient-accent);
+      margin: 0 auto 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; color: #111;
+    }
+    .testimonial-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .testimonial-role { font-size: 0.82rem; color: var(--text-secondary); }
+    .slider-controls {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px; margin-top: 40px;
+    }
+    .slider-btn {
+      width: 44px; height: 44px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 1.1rem;
+      color: var(--text-primary); transition: all var(--transition);
+    }
+    .slider-btn:hover { background: var(--accent); color: #111; border-color: var(--accent); }
+    .slider-dots { display: flex; gap: 8px; }
+    .slider-dot {
+      width: 8px; height: 8px;
+      border-radius: 99px;
+      background: var(--border);
+      cursor: pointer; transition: all var(--transition);
+    }
+    .slider-dot.active { width: 24px; background: var(--accent); }
+
+    /* ============================================================
+       PRICING
+    ============================================================ */
+    #pricing { background: var(--bg-primary); }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px; align-items: start;
+    }
+    .pricing-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px 36px;
+      transition: all var(--transition);
+      position: relative;
+    }
+    .pricing-card:hover { transform: translateY(-6px); }
+    .pricing-card.featured {
+      background: var(--bg-glass);
+      border-color: rgba(232,255,71,0.3);
+      box-shadow: 0 0 60px rgba(232,255,71,0.08), var(--shadow-card);
+      transform: translateY(-8px);
+    }
+    .pricing-card.featured:hover { transform: translateY(-14px); }
+    .pricing-badge-recommended {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: var(--gradient-accent);
+      color: #111; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      padding: 5px 18px; border-radius: var(--radius-xl);
+      white-space: nowrap;
+    }
+    .pricing-plan-name {
+      font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: 12px;
+    }
+    .pricing-price {
+      font-family: var(--font-display);
+      font-size: 3.5rem; font-weight: 700; line-height: 1;
+      margin-bottom: 4px;
+    }
+    .pricing-price sup { font-size: 1.5rem; vertical-align: super; margin-right: 2px; }
+    .pricing-price-period { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 28px; }
+    .pricing-features { margin-bottom: 36px; }
+    .pricing-feature {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+      font-size: 0.9rem; color: var(--text-secondary);
+    }
+    .pricing-feature:last-child { border-bottom: none; }
+    .pricing-feature-check { color: var(--accent-2); flex-shrink: 0; font-size: 1rem; }
+    .pricing-feature-cross { color: var(--text-muted); flex-shrink: 0; font-size: 1rem; }
+
+    /* ============================================================
+       CONTACT FORM
+    ============================================================ */
+    #contact { background: var(--bg-secondary); }
+    .contact-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 60px; align-items: start;
+    }
+    .contact-info {}
+    .contact-info-title { font-family: var(--font-display); font-size: 2rem; font-weight: 700; margin-bottom: 16px; }
+    .contact-info-text { color: var(--text-secondary); line-height: 1.7; margin-bottom: 40px; }
+    .contact-detail { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+    .contact-detail-icon {
+      width: 44px; height: 44px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .contact-detail-label { font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px; }
+    .contact-detail-value { font-weight: 600; font-size: 0.95rem; }
+
+    .contact-form {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 44px 40px;
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      display: block; font-size: 0.78rem;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: 8px;
+    }
+    .form-input {
+      width: 100%; padding: 14px 18px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary); font-size: 0.95rem;
+      transition: all var(--transition); outline: none;
+    }
+    .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232,255,71,0.1); }
+    .form-input.error { border-color: var(--accent-3); }
+    .form-error { color: var(--accent-3); font-size: 0.78rem; margin-top: 6px; display: none; }
+    .form-error.show { display: block; }
+    textarea.form-input { resize: vertical; min-height: 120px; }
+    .form-success {
+      display: none; text-align: center; padding: 20px;
+      color: var(--accent-2); font-weight: 600;
+    }
+    .form-success.show { display: block; }
+
+    @media (max-width: 900px) {
+      .contact-wrapper { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    #footer {
+      background: var(--bg-primary);
+      border-top: 1px solid var(--border);
+      padding: 64px 0 32px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 40px; margin-bottom: 60px;
+    }
+    .footer-brand-name {
+      font-family: var(--font-display);
+      font-size: 1.5rem; font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .footer-brand-name span { color: var(--accent); }
+    .footer-brand-text { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.7; margin-bottom: 24px; }
+    .footer-social { display: flex; gap: 12px; }
+    .social-icon {
+      width: 38px; height: 38px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; cursor: pointer;
+      transition: all var(--transition); text-decoration: none;
+      color: var(--text-secondary);
+    }
+    .social-icon:hover { background: var(--accent); color: #111; border-color: var(--accent); transform: translateY(-3px); }
+    .footer-col-title { font-weight: 700; font-size: 0.85rem; margin-bottom: 20px; letter-spacing: 1px; }
+    .footer-links { display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { font-size: 0.85rem; color: var(--text-secondary); transition: color var(--transition); }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 32px; border-top: 1px solid var(--border);
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-copyright { font-size: 0.82rem; color: var(--text-muted); }
+    .footer-bottom-links { display: flex; gap: 24px; }
+    .footer-bottom-links a { font-size: 0.82rem; color: var(--text-muted); transition: color var(--transition); }
+    .footer-bottom-links a:hover { color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+       COUNTERS SECTION (stats strip)
+    ============================================================ */
+    .stats-strip {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 0;
+    }
+    .stats-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px; text-align: center;
+    }
+    .stat-item-num {
+      font-family: var(--font-display);
+      font-size: 2.5rem; font-weight: 700;
+      color: var(--accent); margin-bottom: 6px;
+    }
+    .stat-item-label { font-size: 0.82rem; color: var(--text-secondary); letter-spacing: 1px; }
+    @media (max-width: 600px) { .stats-strip-grid { grid-template-columns: repeat(2,1fr); } }
+
+    /* ============================================================
+       MISC
+    ============================================================ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       LOADING SCREEN
+  ============================================================ -->
+  <div id="loader">
+    <div class="loader-logo">FitForge</div>
+    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  </div>
+
+  <!-- ============================================================
+       NAVBAR
+  ============================================================ -->
+  <nav id="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="#hero" class="nav-logo">Fit<span>Forge</span></a>
+        <ul class="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#bmi">BMI</a></li>
+          <li><a href="#workouts">Workouts</a></li>
+          <li><a href="#progress">Progress</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <div class="theme-toggle-thumb" id="themeThumb">
+              <span id="themeIcon">🌙</span>
+            </div>
+          </button>
+          <a href="#pricing" class="btn btn-primary" style="padding:10px 22px;font-size:0.82rem;">Get Started</a>
+        </div>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu">
+    <a href="#features"    onclick="closeMobile()">Features</a>
+    <a href="#bmi"         onclick="closeMobile()">BMI</a>
+    <a href="#workouts"    onclick="closeMobile()">Workouts</a>
+    <a href="#progress"    onclick="closeMobile()">Progress</a>
+    <a href="#pricing"     onclick="closeMobile()">Pricing</a>
+    <a href="#contact"     onclick="closeMobile()">Contact</a>
+  </div>
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <section id="hero">
+    <div class="hero-blob blob-1"></div>
+    <div class="hero-blob blob-2"></div>
+    <div class="hero-blob blob-3"></div>
+    <div class="hero-grid"></div>
+
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <div class="hero-eyebrow-dot"></div>
+          The Future of Fitness is Here
+        </div>
+        <h1 class="hero-title">
+          Forge Your<br/>
+          <span class="accent">Best Self</span><br/>
+          Every Day
+        </h1>
+        <p class="hero-tagline">
+          Science-backed workouts, precision nutrition tracking, and real-time analytics — all in one powerfully simple platform designed to transform your body and mind.
+        </p>
+        <div class="hero-cta">
+          <a href="#workouts" class="btn btn-primary">Start Training Free ↗</a>
+          <a href="#features" class="btn btn-outline">Explore Features</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat-item">
+            <div class="hero-stat-num" data-counter="250" data-suffix="K+"><span>0</span></div>
+            <div class="hero-stat-label">Active Members</div>
+          </div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-num" data-counter="98" data-suffix="%"><span>0</span></div>
+            <div class="hero-stat-label">Success Rate</div>
+          </div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-num" data-counter="500" data-suffix="+"><span>0</span></div>
+            <div class="hero-stat-label">Workout Plans</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating decorative cards -->
+    <div class="hero-card hero-card-1">
+      <div class="hero-card-label">Today's Burn</div>
+      <div class="hero-card-value">847 kcal</div>
+      <div class="hero-card-sub">↑ 12% above goal</div>
+    </div>
+    <div class="hero-card hero-card-2">
+      <div class="hero-card-label">Streak</div>
+      <div class="hero-card-value">23 days</div>
+      <div class="hero-card-sub">Personal best 🔥</div>
+    </div>
+  </section>
+
+  <!-- Stats Strip -->
+  <div class="stats-strip">
+    <div class="container">
+      <div class="stats-strip-grid">
+        <div class="reveal">
+          <div class="stat-item-num" data-counter="250" data-suffix="K+">0</div>
+          <div class="stat-item-label">Users Transformed</div>
+        </div>
+        <div class="reveal reveal-delay-1">
+          <div class="stat-item-num" data-counter="500" data-suffix="+">0</div>
+          <div class="stat-item-label">Expert-Designed Plans</div>
+        </div>
+        <div class="reveal reveal-delay-2">
+          <div class="stat-item-num" data-counter="4.9" data-suffix="★">0</div>
+          <div class="stat-item-label">App Store Rating</div>
+        </div>
+        <div class="reveal reveal-delay-3">
+          <div class="stat-item-num" data-counter="12" data-suffix="M+">0</div>
+          <div class="stat-item-label">Workouts Logged</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FEATURES
+  ============================================================ -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-label">Why FitForge</span>
+        <h2 class="section-title reveal">Everything You Need to Succeed</h2>
+        <p class="section-sub reveal reveal-delay-1">We combine cutting-edge technology with proven fitness science to give you an unfair advantage over your goals.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal reveal-delay-1">
+          <div class="feature-icon">🏋️</div>
+          <h3 class="feature-title">Adaptive Workout Plans</h3>
+          <p class="feature-text">AI-powered programs that evolve with your performance, adjusting intensity and volume in real time based on your recovery and progress data.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-2">
+          <div class="feature-icon">🥗</div>
+          <h3 class="feature-title">Precision Diet Tracking</h3>
+          <p class="feature-text">Scan barcodes, log meals instantly, and get macro breakdowns with micronutrient insights. Nutrition that works in sync with your training cycle.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-3">
+          <div class="feature-icon">📊</div>
+          <h3 class="feature-title">Deep Progress Analytics</h3>
+          <p class="feature-text">Visualize your transformation with beautiful charts. Track strength gains, body composition changes, and endurance milestones over any timeframe.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-4">
+          <div class="feature-icon">👥</div>
+          <h3 class="feature-title">Personal Coaching</h3>
+          <p class="feature-text">Connect with certified coaches who review your data, adjust your program, and keep you accountable every step of the way — from beginner to elite.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       BMI CALCULATOR
+  ============================================================ -->
+  <section id="bmi" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Health Tools</span>
+        <h2 class="section-title reveal">BMI Calculator</h2>
+        <p class="section-sub reveal reveal-delay-1">Get a quick snapshot of where you stand and understand what it means for your fitness journey.</p>
+      </div>
+      <div class="bmi-wrapper">
+        <div class="bmi-visual reveal-left">
+          <div class="bmi-gauge">
+            <div class="bmi-gauge-inner">
+              <div class="bmi-display-number" id="bmiResult">—</div>
+              <div class="bmi-display-label">BMI Score</div>
+            </div>
+          </div>
+          <div class="bmi-category-badge" id="bmiCategory">Normal</div>
+        </div>
+        <div class="bmi-form reveal-right">
+          <div class="bmi-unit-row">
+            <button class="unit-btn active" id="metricBtn" onclick="setUnit('metric')">Metric (kg/cm)</button>
+            <button class="unit-btn" id="imperialBtn" onclick="setUnit('imperial')">Imperial (lb/in)</button>
+          </div>
+          <div class="bmi-form-group">
+            <label class="bmi-label" id="heightLabel">Height (cm)</label>
+            <input class="bmi-input" type="number" id="heightInput" placeholder="e.g. 175" min="1" oninput="calcBMI()" />
+          </div>
+          <div class="bmi-form-group">
+            <label class="bmi-label" id="weightLabel">Weight (kg)</label>
+            <input class="bmi-input" type="number" id="weightInput" placeholder="e.g. 70" min="1" oninput="calcBMI()" />
+          </div>
+          <div class="bmi-scale">
+            <div class="bmi-scale-row"><div class="bmi-scale-dot" style="background:#47ffb2"></div><div class="bmi-scale-text">Underweight</div><div class="bmi-scale-range">&lt; 18.5</div></div>
+            <div class="bmi-scale-row"><div class="bmi-scale-dot" style="background:#e8ff47"></div><div class="bmi-scale-text">Normal weight</div><div class="bmi-scale-range">18.5 – 24.9</div></div>
+            <div class="bmi-scale-row"><div class="bmi-scale-dot" style="background:#ffb347"></div><div class="bmi-scale-text">Overweight</div><div class="bmi-scale-range">25 – 29.9</div></div>
+            <div class="bmi-scale-row"><div class="bmi-scale-dot" style="background:#ff6b47"></div><div class="bmi-scale-text">Obese Class I</div><div class="bmi-scale-range">30 – 34.9</div></div>
+            <div class="bmi-scale-row"><div class="bmi-scale-dot" style="background:#ff3030"></div><div class="bmi-scale-text">Obese Class II+</div><div class="bmi-scale-range">&gt; 35</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       WORKOUT PLANS
+  ============================================================ -->
+  <section id="workouts" class="section">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-label">Training Programs</span>
+        <h2 class="section-title reveal">Choose Your Challenge</h2>
+        <p class="section-sub reveal reveal-delay-1">Structured plans crafted by elite coaches for every starting point. Tap a plan to explore the full routine.</p>
+      </div>
+      <div class="workouts-grid">
+
+        <!-- Beginner -->
+        <div class="workout-card beginner reveal reveal-delay-1">
+          <div class="workout-card-header">
+            <div class="workout-badge">Beginner</div>
+            <h3 class="workout-card-title">Foundation Builder</h3>
+            <div class="workout-card-meta">12 Weeks · 3 days/week · 45 min sessions</div>
+          </div>
+          <div class="workout-card-body">
+            <ul class="workout-list">
+              <li class="workout-list-item"><div class="workout-list-dot"></div>Full-body compound movements</li>
+              <li class="workout-list-item"><div class="workout-list-dot"></div>Mobility & flexibility work</li>
+              <li class="workout-list-item"><div class="workout-list-dot"></div>Form-first technique training</li>
+              <li class="workout-list-item"><div class="workout-list-dot"></div>Cardio base building</li>
+            </ul>
+            <button class="workout-expand-btn" onclick="toggleDetails(this)">
+              <span>View Full Routine</span> <span class="expand-arrow">↓</span>
+            </button>
+            <div class="workout-details">
+              <div class="workout-details-item">Monday: Squat 3×10 · Push-up 3×12 · Row 3×10</div>
+              <div class="workout-details-item">Wednesday: Deadlift 3×8 · Overhead Press 3×10 · Plank 3×30s</div>
+              <div class="workout-details-item">Friday: Lunges 3×12 · Dips 3×10 · 20 min cardio</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Intermediate -->
+        <div class="workout-card intermediate reveal reveal-delay-2">
+          <div class="workout-card-header">
+            <div class="workout-badge">Intermediate</div>
+            <h3 class="workout-card-title">Strength Surge</h3>
+            <div class="workout-card-meta">16 Weeks · 4 days/week · 60 min sessions</div>
+          </div>
+          <div class="workout-card-body">
+            <ul class="workout-list">
+              <li class="workout-list-item"><div class="workout-list-dot"></div>Push/Pull/Legs split</li>
+              <li class="workout-list-item"><div class="workout-list-dot"></div>Progressive overload system</li>
+              <li class="workout-list-item"><div class="workout-list-dot"></div>Hypertrophy & strength cycles</li>
+              <li class="workout-list-item"><div class="workout-list-dot"></div>HIIT cardio integration</li>
+            </ul>
+            <button class="workout-expand-btn" onclick="toggleDetails(this)">
+              <span>View Full Routine</span> <span class="expand-arrow">↓</span>
+            </button>
+            <div class="workout-details">
+              <div class="workout-details-item">Monday (Push): Bench 4×6 · OHP 4×8 · Tricep Dips 3×12</div>
+              <div class="workout-details-item">Tuesday (Pull): Deadlift 4×5 · Pull-up 4×8 · Curls 3×12</div>
+              <div class="workout-details-item">Thursday (Legs): Squat 4×6 · RDL 3×10 · Leg Press 3×15</div>
+              <div class="workout-details-item">Saturday: HIIT 25 min + Core Circuit</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Advanced -->
+        <div class="workout-card advanced reveal reveal-delay-3">
+          <div class="workout-card-header">
+            <div class="workout-badge">Advanced</div>
+            <h3 class="workout-card-title">Elite Protocol</h3>
+            <div class="workout-card-meta">20 Weeks · 5 days/week · 75 min sessions</div>
+          </div>
+          <div class="workout-card-body">
+            <ul class="workout-list">
+              <li class="workout-list-item"><div class="workout-list-dot"></div>Periodized 5-day split</li>
+              <li class="workout-list-item"><div class="workout-list-dot"></div>Power & maximal strength</li>
+              <li class="workout-list-item"><div class="workout-list-dot"></div>Athletic performance focus</li>
+              <li class="workout-list-item"><div class="workout-list-dot"></div>Strategic deload weeks</li>
+            </ul>
+            <button class="workout-expand-btn" onclick="toggleDetails(this)">
+              <span>View Full Routine</span> <span class="expand-arrow">↓</span>
+            </button>
+            <div class="workout-details">
+              <div class="workout-details-item">Mon: Heavy Squat 5×3 · Front Squat 4×5 · Box Jump 4×5</div>
+              <div class="workout-details-item">Tue: Bench 5×3 · Weighted Dip 4×6 · Cable Fly 3×15</div>
+              <div class="workout-details-item">Wed: Deadlift 5×2 · RDL 4×6 · Heavy Row 4×5</div>
+              <div class="workout-details-item">Thu: OHP 5×3 · Weighted Pull-up 4×6 · Plyo Push-up 4×8</div>
+              <div class="workout-details-item">Sat: Sprint Intervals + Mobility 60 min</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       DAILY PROGRESS TRACKER
+  ============================================================ -->
+  <section id="progress" class="section">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-label">Daily Tracker</span>
+        <h2 class="section-title reveal">Track What Matters</h2>
+        <p class="section-sub reveal reveal-delay-1">Small daily wins compound into extraordinary results. Keep your eye on the metrics that move the needle.</p>
+      </div>
+      <div class="progress-grid">
+
+        <div class="progress-card reveal reveal-delay-1">
+          <div class="progress-card-top">
+            <div class="progress-icon">💧</div>
+            <div class="progress-controls">
+              <button class="progress-btn" onclick="adjustTracker('water', -1)">−</button>
+              <button class="progress-btn" onclick="adjustTracker('water', 1)">+</button>
+            </div>
+          </div>
+          <div class="progress-card-label">Water Intake</div>
+          <div class="progress-card-value" id="waterVal"><span id="waterNum">6</span></div>
+          <div class="progress-card-unit">of 8 glasses today</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill water" id="waterBar"></div></div>
+          <div class="progress-pct" id="waterPct">75%</div>
+        </div>
+
+        <div class="progress-card reveal reveal-delay-2">
+          <div class="progress-card-top">
+            <div class="progress-icon">🔥</div>
+            <div class="progress-controls">
+              <button class="progress-btn" onclick="adjustTracker('cal', -50)">−</button>
+              <button class="progress-btn" onclick="adjustTracker('cal', 50)">+</button>
+            </div>
+          </div>
+          <div class="progress-card-label">Calories Burned</div>
+          <div class="progress-card-value" id="calVal"><span id="calNum">640</span></div>
+          <div class="progress-card-unit">of 800 kcal goal</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill calories" id="calBar"></div></div>
+          <div class="progress-pct" id="calPct">80%</div>
+        </div>
+
+        <div class="progress-card reveal reveal-delay-3">
+          <div class="progress-card-top">
+            <div class="progress-icon">⏱️</div>
+            <div class="progress-controls">
+              <button class="progress-btn" onclick="adjustTracker('dur', -5)">−</button>
+              <button class="progress-btn" onclick="adjustTracker('dur', 5)">+</button>
+            </div>
+          </div>
+          <div class="progress-card-label">Workout Duration</div>
+          <div class="progress-card-value" id="durVal"><span id="durNum">45</span></div>
+          <div class="progress-card-unit">of 60 min target</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill duration" id="durBar"></div></div>
+          <div class="progress-pct" id="durPct">75%</div>
+        </div>
+
+        <div class="progress-card reveal reveal-delay-4">
+          <div class="progress-card-top">
+            <div class="progress-icon">👟</div>
+            <div class="progress-controls">
+              <button class="progress-btn" onclick="adjustTracker('steps', -500)">−</button>
+              <button class="progress-btn" onclick="adjustTracker('steps', 500)">+</button>
+            </div>
+          </div>
+          <div class="progress-card-label">Steps Taken</div>
+          <div class="progress-card-value" id="stepsVal"><span id="stepsNum">7500</span></div>
+          <div class="progress-card-unit">of 10,000 steps goal</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill steps" id="stepsBar"></div></div>
+          <div class="progress-pct" id="stepsPct">75%</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TESTIMONIALS
+  ============================================================ -->
+  <section id="testimonials" class="section">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-label">Real Stories</span>
+        <h2 class="section-title reveal">They Forged Their Best</h2>
+        <p class="section-sub reveal reveal-delay-1">Thousands have already transformed their lives. Here's what they have to say.</p>
+      </div>
+      <div class="testimonials-slider reveal">
+        <div class="testimonials-track" id="testimonialsTrack">
+
+          <div class="testimonial-slide">
+            <div class="testimonial-card">
+              <div class="testimonial-stars">★★★★★</div>
+              <p class="testimonial-quote">FitForge completely changed how I train. In 14 weeks I went from struggling with basic push-ups to pressing 80kg on the bench. The adaptive programming is unlike anything else out there.</p>
+              <div class="testimonial-avatar">JR</div>
+              <div class="testimonial-name">Jordan Rivera</div>
+              <div class="testimonial-role">Software Engineer · Lost 18kg in 4 months</div>
+            </div>
+          </div>
+
+          <div class="testimonial-slide">
+            <div class="testimonial-card">
+              <div class="testimonial-stars">★★★★★</div>
+              <p class="testimonial-quote">As a busy mom of three, I thought I'd never have time to get fit. FitForge's 30-minute programs proved me wrong. The nutrition tracking is effortless and the results have been life-changing.</p>
+              <div class="testimonial-avatar">SK</div>
+              <div class="testimonial-name">Sarah Kim</div>
+              <div class="testimonial-role">Entrepreneur · Ran her first marathon at 38</div>
+            </div>
+          </div>
+
+          <div class="testimonial-slide">
+            <div class="testimonial-card">
+              <div class="testimonial-stars">★★★★★</div>
+              <p class="testimonial-quote">I was skeptical of fitness apps after trying everything. But FitForge's Elite Protocol with personal coaching is the real deal. My deadlift went from 100kg to 180kg in eight months.</p>
+              <div class="testimonial-avatar">MT</div>
+              <div class="testimonial-name">Marcus Thompson</div>
+              <div class="testimonial-role">Teacher · Competing in powerlifting now</div>
+            </div>
+          </div>
+
+        </div>
+        <div class="slider-controls">
+          <button class="slider-btn" onclick="slideTestimonials(-1)">&#8592;</button>
+          <div class="slider-dots" id="sliderDots">
+            <div class="slider-dot active" onclick="goToSlide(0)"></div>
+            <div class="slider-dot" onclick="goToSlide(1)"></div>
+            <div class="slider-dot" onclick="goToSlide(2)"></div>
+          </div>
+          <button class="slider-btn" onclick="slideTestimonials(1)">&#8594;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PRICING
+  ============================================================ -->
+  <section id="pricing" class="section">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-label">Plans & Pricing</span>
+        <h2 class="section-title reveal">Invest in Your Best Self</h2>
+        <p class="section-sub reveal reveal-delay-1">Simple, transparent pricing with no hidden fees. Cancel anytime. Your transformation is fully guaranteed.</p>
+      </div>
+      <div class="pricing-grid">
+
+        <div class="pricing-card reveal reveal-delay-1">
+          <div class="pricing-plan-name">Free</div>
+          <div class="pricing-price"><sup>$</sup>0</div>
+          <div class="pricing-price-period">Forever free</div>
+          <ul class="pricing-features">
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>3 Beginner workout plans</li>
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>BMI & basic calorie tracker</li>
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>Progress dashboard (7 days)</li>
+            <li class="pricing-feature"><span class="pricing-feature-cross">✗</span>Advanced workout programs</li>
+            <li class="pricing-feature"><span class="pricing-feature-cross">✗</span>Nutrition & macro tracking</li>
+            <li class="pricing-feature"><span class="pricing-feature-cross">✗</span>Personal coaching</li>
+          </ul>
+          <a href="#contact" class="btn btn-outline" style="width:100%;justify-content:center;">Get Started Free</a>
+        </div>
+
+        <div class="pricing-card featured reveal reveal-delay-2">
+          <div class="pricing-badge-recommended">Most Popular</div>
+          <div class="pricing-plan-name">Pro</div>
+          <div class="pricing-price"><sup>$</sup>19</div>
+          <div class="pricing-price-period">per month, billed monthly</div>
+          <ul class="pricing-features">
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>All workout programs (500+)</li>
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>Full nutrition & macro tracking</li>
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>Unlimited progress history</li>
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>AI adaptive programming</li>
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>Community & challenges</li>
+            <li class="pricing-feature"><span class="pricing-feature-cross">✗</span>1-on-1 personal coaching</li>
+          </ul>
+          <a href="#contact" class="btn btn-primary" style="width:100%;justify-content:center;">Start Pro Trial</a>
+        </div>
+
+        <div class="pricing-card reveal reveal-delay-3">
+          <div class="pricing-plan-name">Elite</div>
+          <div class="pricing-price"><sup>$</sup>49</div>
+          <div class="pricing-price-period">per month, billed monthly</div>
+          <ul class="pricing-features">
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>Everything in Pro</li>
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>Dedicated personal coach</li>
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>Weekly 1-on-1 video calls</li>
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>Custom meal plans</li>
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>Priority 24/7 support</li>
+            <li class="pricing-feature"><span class="pricing-feature-check">✓</span>Results guaranteed or refund</li>
+          </ul>
+          <a href="#contact" class="btn btn-hot" style="width:100%;justify-content:center;">Go Elite</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CONTACT
+  ============================================================ -->
+  <section id="contact" class="section">
+    <div class="container">
+      <div class="contact-wrapper">
+        <div class="reveal-left">
+          <span class="section-label">Contact Us</span>
+          <h2 class="contact-info-title">Ready to Start Your Journey?</h2>
+          <p class="contact-info-text">Have questions before committing? We're here to help you find the perfect plan and get you on the path to your best self.</p>
+          <div class="contact-detail">
+            <div class="contact-detail-icon">📍</div>
+            <div>
+              <div class="contact-detail-label">Location</div>
+              <div class="contact-detail-value">San Francisco, CA</div>
+            </div>
+          </div>
+          <div class="contact-detail">
+            <div class="contact-detail-icon">✉️</div>
+            <div>
+              <div class="contact-detail-label">Email</div>
+              <div class="contact-detail-value">hello@fitforge.app</div>
+            </div>
+          </div>
+          <div class="contact-detail">
+            <div class="contact-detail-icon">📞</div>
+            <div>
+              <div class="contact-detail-label">Phone</div>
+              <div class="contact-detail-value">+1 (888) 348-3647</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal-right">
+          <div class="contact-form">
+            <div class="form-group">
+              <label class="form-label" for="contactName">Full Name</label>
+              <input class="form-input" type="text" id="contactName" placeholder="Alex Johnson" />
+              <span class="form-error" id="nameError">Please enter your name.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contactEmail">Email Address</label>
+              <input class="form-input" type="email" id="contactEmail" placeholder="alex@example.com" />
+              <span class="form-error" id="emailError">Please enter a valid email address.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contactMsg">Your Message</label>
+              <textarea class="form-input" id="contactMsg" placeholder="Tell us about your fitness goals or ask a question…"></textarea>
+              <span class="form-error" id="msgError">Please write a message.</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="submitForm()">Send Message ↗</button>
+            <div class="form-success" id="formSuccess">
+              🎉 Message sent! We'll be in touch within 24 hours.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand-name">Fit<span>Forge</span></div>
+          <p class="footer-brand-text">The most complete fitness platform built to help you forge your best self — stronger, leaner, and more resilient every single day.</p>
+          <div class="footer-social">
+            <a class="social-icon" aria-label="Twitter">𝕏</a>
+            <a class="social-icon" aria-label="Instagram">◈</a>
+            <a class="social-icon" aria-label="YouTube">▶</a>
+            <a class="social-icon" aria-label="Facebook">ƒ</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Product</div>
+          <ul class="footer-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#workouts">Workout Plans</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#bmi">BMI Tool</a></li>
+            <li><a href="#progress">Tracker</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">Company</div>
+          <ul class="footer-links">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Our Coaches</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">Support</div>
+          <ul class="footer-links">
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Community</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Cookie Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copyright">© 2024 FitForge Inc. All rights reserved. Made with ♥ for every fitness journey.</div>
+        <div class="footer-bottom-links">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+    /* ============================================================
+       LOADING SCREEN
+    ============================================================ */
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+      }, 2000);
+    });
+
+    /* ============================================================
+       NAVBAR SCROLL EFFECT
+    ============================================================ */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    /* ============================================================
+       HAMBURGER MENU
+    ============================================================ */
+    const hamburger  = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+      document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+    });
+    function closeMobile() {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    /* ============================================================
+       DARK / LIGHT THEME TOGGLE
+    ============================================================ */
+    const html      = document.documentElement;
+    const themeIcon = document.getElementById('themeIcon');
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      themeIcon.textContent = isDark ? '☀️' : '🌙';
+    });
+
+    /* ============================================================
+       REVEAL ON SCROLL (IntersectionObserver)
+    ============================================================ */
+    const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+    const observer  = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => observer.observe(el));
+
+    /* ============================================================
+       ANIMATED COUNTERS
+    ============================================================ */
+    function animateCounter(el) {
+      const target   = parseFloat(el.getAttribute('data-counter'));
+      const suffix   = el.getAttribute('data-suffix') || '';
+      const duration = 2000;
+      const step     = 16;
+      const steps    = duration / step;
+      const inc      = target / steps;
+      let   current  = 0;
+      const timer    = setInterval(() => {
+        current += inc;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        const display = Number.isInteger(target) ? Math.floor(current) : current.toFixed(1);
+        // Update the inner span if present, otherwise textContent
+        const inner = el.querySelector('span');
+        if (inner) inner.textContent = display + suffix;
+        else el.textContent = display + suffix;
+      }, step);
+    }
+    const counterObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          counterObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('[data-counter]').forEach(el => counterObs.observe(el));
+
+    /* ============================================================
+       ANIMATED PROGRESS BARS
+    ============================================================ */
+    const progressBars = document.querySelectorAll('.progress-bar-fill');
+    const barObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateBars();
+          barObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    if (progressBars.length) barObs.observe(progressBars[0]);
+
+    const trackerState = {
+      water:  { val: 6, max: 8,     barId: 'waterBar', pctId: 'waterPct', numId: 'waterNum' },
+      cal:    { val: 640, max: 800, barId: 'calBar',   pctId: 'calPct',   numId: 'calNum'   },
+      dur:    { val: 45, max: 60,   barId: 'durBar',   pctId: 'durPct',   numId: 'durNum'   },
+      steps:  { val: 7500, max: 10000, barId: 'stepsBar', pctId: 'stepsPct', numId: 'stepsNum' },
+    };
+
+    function updateBar(key) {
+      const s   = trackerState[key];
+      const pct = Math.min(100, Math.max(0, (s.val / s.max) * 100));
+      document.getElementById(s.barId).style.width = pct + '%';
+      document.getElementById(s.pctId).textContent = Math.round(pct) + '%';
+      document.getElementById(s.numId).textContent = s.val.toLocaleString();
+    }
+    function animateBars() {
+      Object.keys(trackerState).forEach(k => updateBar(k));
+    }
+    function adjustTracker(key, delta) {
+      const s = trackerState[key];
+      s.val = Math.max(0, Math.min(s.max, s.val + delta));
+      updateBar(key);
+    }
+
+    /* ============================================================
+       BMI CALCULATOR
+    ============================================================ */
+    let currentUnit = 'metric';
+    function setUnit(unit) {
+      currentUnit = unit;
+      document.getElementById('metricBtn').classList.toggle('active', unit === 'metric');
+      document.getElementById('imperialBtn').classList.toggle('active', unit === 'imperial');
+      document.getElementById('heightLabel').textContent = unit === 'metric' ? 'Height (cm)' : 'Height (inches)';
+      document.getElementById('weightLabel').textContent = unit === 'metric' ? 'Weight (kg)' : 'Weight (lbs)';
+      document.getElementById('heightInput').placeholder = unit === 'metric' ? 'e.g. 175' : 'e.g. 69';
+      document.getElementById('weightInput').placeholder = unit === 'metric' ? 'e.g. 70' : 'e.g. 154';
+      document.getElementById('heightInput').value = '';
+      document.getElementById('weightInput').value = '';
+      document.getElementById('bmiResult').textContent = '—';
+      document.getElementById('bmiCategory').classList.remove('show');
+    }
+
+    function calcBMI() {
+      let h = parseFloat(document.getElementById('heightInput').value);
+      let w = parseFloat(document.getElementById('weightInput').value);
+      if (!h || !w || h <= 0 || w <= 0) return;
+
+      let bmi;
+      if (currentUnit === 'metric') {
+        const hm = h / 100;
+        bmi = w / (hm * hm);
+      } else {
+        bmi = (w / (h * h)) * 703;
+      }
+
+      bmi = Math.round(bmi * 10) / 10;
+      document.getElementById('bmiResult').textContent = bmi;
+
+      let cat = '';
+      let color = '';
+      if      (bmi < 18.5) { cat = 'Underweight'; color = '#47ffb2'; }
+      else if (bmi < 25)   { cat = 'Normal Weight'; color = '#e8ff47'; }
+      else if (bmi < 30)   { cat = 'Overweight'; color = '#ffb347'; }
+      else if (bmi < 35)   { cat = 'Obese Class I'; color = '#ff6b47'; }
+      else                 { cat = 'Obese Class II+'; color = '#ff3030'; }
+
+      const badge = document.getElementById('bmiCategory');
+      badge.textContent = cat;
+      badge.style.background = color;
+      badge.style.color = '#111';
+      badge.classList.add('show');
+    }
+
+    /* ============================================================
+       WORKOUT CARD EXPAND
+    ============================================================ */
+    function toggleDetails(btn) {
+      const details = btn.nextElementSibling;
+      const arrow   = btn.querySelector('.expand-arrow');
+      const isOpen  = details.classList.toggle('open');
+      arrow.textContent = isOpen ? '↑' : '↓';
+      btn.querySelector('span:first-child').textContent = isOpen ? 'Hide Routine' : 'View Full Routine';
+    }
+
+    /* ============================================================
+       TESTIMONIALS SLIDER
+    ============================================================ */
+    let currentSlide = 0;
+    const totalSlides = 3;
+    const track = document.getElementById('testimonialsTrack');
+    const dots  = document.querySelectorAll('.slider-dot');
+
+    function goToSlide(n) {
+      currentSlide = (n + totalSlides) % totalSlides;
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+    }
+    function slideTestimonials(dir) { goToSlide(currentSlide + dir); }
+
+    // Auto-advance
+    setInterval(() => slideTestimonials(1), 5000);
+
+    /* ============================================================
+       CONTACT FORM VALIDATION
+    ============================================================ */
+    function submitForm() {
+      const name  = document.getElementById('contactName');
+      const email = document.getElementById('contactEmail');
+      const msg   = document.getElementById('contactMsg');
+      let valid   = true;
+
+      // Reset
+      [name, email, msg].forEach(f => f.classList.remove('error'));
+      document.querySelectorAll('.form-error').forEach(e => e.classList.remove('show'));
+
+      if (!name.value.trim()) {
+        name.classList.add('error');
+        document.getElementById('nameError').classList.add('show');
+        valid = false;
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email.value.trim() || !emailRegex.test(email.value)) {
+        email.classList.add('error');
+        document.getElementById('emailError').classList.add('show');
+        valid = false;
+      }
+      if (!msg.value.trim()) {
+        msg.classList.add('error');
+        document.getElementById('msgError').classList.add('show');
+        valid = false;
+      }
+
+      if (valid) {
+        name.value = '';
+        email.value = '';
+        msg.value = '';
+        document.getElementById('formSuccess').classList.add('show');
+        setTimeout(() => {
+          document.getElementById('formSuccess').classList.remove('show');
+        }, 5000);
+      }
+    }
+
+    /* ============================================================
+       INIT — animate progress bars once page loads
+    ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Trigger bars after a short delay so transition fires
+      setTimeout(() => animateBars(), 500);
+    });
+  </script>
+</body>
+</html>
